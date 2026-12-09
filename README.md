@@ -34,6 +34,14 @@ The list is stored as records like everything else (`shotlists`, one record per 
 
 Setup: run `supabase/shots.sql` in the Supabase SQL editor (safe to re-run). It adds the functions the link uses and the `shot_grabs` table for full-size grabs. Full-size grabs are not in the nightly backup; the small copy inside each shot is.
 
+## Tasks
+
+The **Tasks** tab is a to-do list for each person (the S / T switch at the top chooses whose). A task has a title and, if wanted, a deadline, an urgency (Normal, High, Urgent), a client and notes. Drag the dots to put tasks in the order they will be done; Deadline and Urgency re-sort the view without changing that order. Ticking one off moves it to **Done**, which keeps everything finished, grouped by day, and anything there can be put back. Overdue, due-today and urgent tasks also show on Today.
+
+Typing in the box at the top adds one task. **Add several** takes a whole list, one task per line: typed, pasted, spoken with the Speak button (where the browser supports it), or on a phone dictated or scanned from paper with the keyboard's own mic and Scan Text. A day at the end of a line sets the deadline (`fri`, `by friday`, `next tue`, `tomorrow`, `12 dec`, `12/12`, `in 3 days`, `end of month`), `!` means high and `!!` urgent. Nothing is sent to any outside service.
+
+Tasks are ordinary records (`tasks`), so they sync, work offline, undo and are in the nightly backup. No database change is needed.
+
 ## Agreements
 
 International Collective's client page has an **Agreements** panel for the Data Processing Agreement and the Services and Licence Agreement. Samuel reads and signs one in Studio, which creates a private link (`sheets.quietmedia.co.uk/agreement/`) for the client to read and sign. The text lives in `agreements.js`; once Samuel signs, the text is stored and fingerprinted (SHA-256), and editing `agreements.js` only affects agreements created after that.

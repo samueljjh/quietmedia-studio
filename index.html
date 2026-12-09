@@ -126,8 +126,8 @@ nav.tabs .t-more,.moremenu{display:none}
   .top .iconbtn{width:36px;height:36px;min-height:36px}.top .seg.who button{min-width:36px;height:36px;min-height:36px;padding:0}.top{gap:6px}
   @media (max-width:389px){.top .iconbtn{width:34px;height:34px;min-height:34px}.top .seg.who button{min-width:34px;height:34px;min-height:34px}.top{gap:5px}}
   nav.tabs{overflow:visible}
-  nav.tabs .t-settings,nav.tabs .t-drives,nav.tabs .t-costs,nav.tabs .t-invoicing,nav.tabs .t-insights,.top .hdr-settings{display:none}
-  nav.tabs .t-team{order:1}nav.tabs .t-clients{order:2}nav.tabs .t-today{order:3}nav.tabs .t-schedule{order:4}
+  nav.tabs .t-settings,nav.tabs .t-team,nav.tabs .t-drives,nav.tabs .t-costs,nav.tabs .t-invoicing,nav.tabs .t-insights,.top .hdr-settings{display:none}
+  nav.tabs .t-tasks{order:1}nav.tabs .t-clients{order:2}nav.tabs .t-today{order:3}nav.tabs .t-schedule{order:4}
   nav.tabs .t-more{order:5;display:grid;position:relative}
   nav.tabs .t-more.on,nav.tabs .t-more.open{color:var(--fg)}
   nav.tabs .t-more svg{fill:currentColor;stroke:none}
@@ -587,6 +587,47 @@ hr.s{border:0;border-top:1px solid var(--line);margin:4px 0}
 .dit-pct{font-size:52px;font-weight:300;letter-spacing:-1.5px;line-height:1}.dit-pct span{font-size:22px;color:var(--muted);margin-left:2px}
 .dit-bar{height:6px;border-radius:6px;background:var(--raise2);overflow:hidden}.dit-bar i{display:block;height:100%;background:var(--fg);border-radius:6px;transition:width .6s var(--ease)}
 .dit.stale .dit-bar i{background:var(--warn)}
+/* Tasks */
+.tk-add{display:flex;gap:8px;margin-bottom:14px}.tk-add input{flex:1}.tk-add .btn{flex:none}
+.tk-prog{display:flex;align-items:center;gap:12px;margin:0 4px 14px}.tk-prog .note{flex:none}
+.tk-bar{flex:1;height:6px;border-radius:99px;background:var(--raise);overflow:hidden}.tk-bar i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .7s var(--ease)}
+.tk-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.panel.tk-panel{padding:6px 8px}
+.tk-list{display:grid}
+.tk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line);position:relative;overflow:hidden}
+.tk:first-child{border-top-color:transparent}
+.tk-box{width:46px;min-height:54px;align-self:stretch;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}
+.tk-box::before{content:'';grid-area:1/1;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--line-strong);transition:background .25s,box-shadow .25s}
+.tk-box:hover::before{box-shadow:inset 0 0 0 1.6px var(--ok)}
+.tk-box svg{grid-area:1/1;width:15px;height:15px;fill:none;stroke:var(--bg);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .32s .1s var(--ease);position:relative}
+.tk.u1 .tk-box::before{box-shadow:inset 0 0 0 1.8px var(--warn)}.tk.u2 .tk-box::before{box-shadow:inset 0 0 0 1.8px var(--danger)}
+.tk.going .tk-box::before,.tk.done .tk-box::before{background:var(--ok);box-shadow:none}
+.tk.going .tk-box::before{animation:tkpop .5s var(--ease)}
+.tk.going .tk-box svg,.tk.done .tk-box svg{stroke-dashoffset:0}
+.tk.done .tk-box svg{transition:none}
+@keyframes tkpop{0%{transform:scale(.8)}45%{transform:scale(1.38)}100%{transform:scale(1)}}
+.tk-main{background:none;border:0;text-align:left;padding:13px 6px 13px 2px;display:grid;gap:4px;min-width:0;color:inherit;cursor:pointer}
+.tk-t{font-size:15px;line-height:1.4;overflow-wrap:anywhere;font-weight:300}
+.tk-t>span{background:linear-gradient(currentColor,currentColor) no-repeat 0 56%/0 1.5px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .45s .08s var(--ease),color .45s}
+.tk.going .tk-t>span{background-size:100% 1.5px;color:var(--muted)}
+.tk.done .tk-t{color:var(--muted)}
+.tk.tk-next .tk-t{font-weight:400;font-size:16px}
+.tk.gone{transition:height .28s var(--ease),opacity .22s;height:0!important;opacity:0}
+.tk-m{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:12px;color:var(--muted);align-items:center}.tk-m .chip{font-size:12px;gap:5px}.tk-m .dot{width:7px;height:7px}
+.tk-due.late{color:var(--danger)}.tk-due.now{color:var(--warn)}
+.tk-u{font-weight:500}.tk-u.u1{color:var(--warn)}.tk-u.u2{color:var(--danger)}
+.tk-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.tk-grip{width:40px;align-self:stretch;display:grid;place-items:center;color:var(--faint);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.tk-grip svg{width:16px;height:16px;fill:currentColor}
+.tk.drag{z-index:5;box-shadow:var(--shadow);border-radius:14px;background:var(--raise);border-top-color:transparent;overflow:visible}.tk.drag+.tk{border-top-color:transparent}.tk.drag .tk-grip{cursor:grabbing;color:var(--fg)}
+.tk-day{margin:18px 6px 8px}.tk-day:first-of-type{margin-top:4px}
+.tk-fx{position:fixed;inset:0;pointer-events:none;z-index:400;overflow:hidden}.tk-fx i{position:absolute;display:block;will-change:transform,opacity}
+.tk-prev{display:grid;margin-top:12px;border-radius:12px;background:var(--raise);padding:4px 12px;max-height:34vh;overflow:auto}
+.tk-prev>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}.tk-prev>div:first-child{border-top:0}.tk-prev .tk-t{font-size:14px;min-width:0}.tk-prev .tk-m{flex:none}
+#tk-bulk{min-height:150px;line-height:1.5;resize:vertical}
+.tk-mic{margin-top:10px;width:100%}.tk-mic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.tk-mic.on{background:var(--danger);color:#fff;animation:p 1.4s infinite}
+@media (prefers-reduced-motion:reduce){.tk.going .tk-box::before,.tk-mic.on{animation:none}.tk-t>span,.tk.gone,.tk-box svg{transition:none}}
 </style>
 <style>[hidden]{display:none!important}html,body{height:100%}body{padding-top:env(safe-area-inset-top,0px)}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
@@ -630,7 +671,7 @@ const DEFAULT_CREW_TERMS='1. Confirmation. This booking is confirmed when you si
 const DEFAULT_TERMS='A pencil holds the dates for you without obligation on either side. Once you confirm, the dates are yours and we turn other work away for them.\n\nMoving or cancelling a confirmed booking: free with more than 7 days\u2019 notice (one move per booking). Within 7 days, 50% of the fee is payable. Within 48 hours, the full fee is payable.\n\nFees are ex VAT and exclude travel and expenses, which are agreed in advance and itemised on the invoice. Payment is due within 30 days of invoice.\n\nWeather, access or illness on our side: we will offer the next available dates at no charge.';
 const DEF_SETTINGS = {names:{samuel:'Samuel',tamy:'Tamy'},vatRate:20,prefix:'QM-',nextInvoice:1001,terms:30,accountCode:'200',monthlyGoal:0,weeklyHoursTarget:0,availPublish:true,availAhead:39,availWeekends:false,availEmail:'hello@quietmedia.co.uk',availMinHours:3,availEditFlex:true,senderName:'Samuel',replyEmail:'hello@quietmedia.co.uk',replyPhone:'',pencilDays:7,bookingTerms:DEFAULT_TERMS,driveMinShield:500,driveMinT7:250};
 
-const S = {clients:{},crew:{},projects:{},entries:{},invoices:{},events:{},drives:{},enquiries:{},subs:{},shotlists:{},shots:{},shotnotes:{},settings:{...DEF_SETTINGS},
+const S = {clients:{},crew:{},projects:{},entries:{},invoices:{},events:{},drives:{},enquiries:{},subs:{},shotlists:{},shots:{},shotnotes:{},tasks:{},settings:{...DEF_SETTINGS},
   view:'today',client:null,week:0,period:'month',draft:{},modal:null,live:false,writable:true,loaded:{},
   cal:{mode:matchMedia('(max-width:720px)').matches?'month':'week',cursor:Date.now(),sel:null}};
 try{const cm=localStorage.getItem('qm-calmode');if(cm)S.cal.mode=cm==='list'?'day':cm}catch(e){}
@@ -671,12 +712,12 @@ const SB_URL='https://jxfnzlwwsvfcrstxpgzr.supabase.co';
 const SB_KEY='sb_publishable_tQiBC9EehadDkCdVhsqzUQ__7FfYpEV';
 const SHEETS_HOST='https://sheets.quietmedia.co.uk';
 const ORG_SLUG='quiet-media';
-const COLS=['clients','crew','projects','entries','invoices','events','drives','settings','enquiries','subs','shotlists','shots','shotnotes'];
+const COLS=['clients','crew','projects','entries','invoices','events','drives','settings','enquiries','subs','shotlists','shots','shotnotes','tasks'];
 const DEAD={};            // local tombstones per collection: {id: deletedAt}
 const DIRTY={};           // records changed on this device and not yet saved: {col:{id:true}}
 let sb=null, ORG=null, pushTimer=null, pollTimer=null, pushing=false, SINCE=0, chan=null;
 S.sync={state:'idle',last:0,err:''};S.user=null;
-const APP_VERSION=67;
+const APP_VERSION=68;
 const CACHE_KEY='qm-db';
 function cacheLoad(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||'null')}catch(e){return null}}
 let cacheTimer=null;
@@ -1382,11 +1423,172 @@ function shotListsPanel(){const t0=dayKey(startOfDay(Date.now())-864e5);
   return '<section class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>Shot lists</h3></div><div class="grid" style="gap:8px">'+ls.map(l=>{const next=(l.days||[]).map(d=>d.date).filter(x=>x>=dayKey(Date.now()))[0];
     return '<button class="btn ghost" style="justify-content:space-between;border-radius:14px;padding:14px 16px;text-align:left;gap:14px" data-act="openshots" data-v="'+l.id+'"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(l.title)+(next?' <span class="note">· '+(next===dayKey(Date.now())?'today':fmtDate(parseLocal(next),{weekday:'short',day:'numeric',month:'short'}))+'</span>':'')+'</span><span class="note" style="flex:none">'+esc(shotListLabel(l))+'</span></button>'}).join('')+'</div></section>'}
 
+/* ===== Tasks: each person's own to-do list. Records in `tasks`: {title,person,due:'YYYY-MM-DD'|'',urgency:0|1|2,clientId,notes,order,created,done:ms|null}.
+   Order is the order to do them in (drag the handle). Ticking one off plays the tick, a burst and a chime, then moves it to Done.
+   "Add several" takes a whole list at once, one task per line: typed, pasted, dictated or scanned with the phone keyboard. ===== */
+const URG=['Normal','High','Urgent'];
+const myTasks=()=>Object.values(S.tasks).filter(t=>(t.person||'samuel')===S.person);
+const openTasks=()=>myTasks().filter(t=>!t.done);
+const taskSorter=mode=>{const ord=(a,b)=>((a.order||0)-(b.order||0))||((a.created||0)-(b.created||0));const due=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999');const urg=(a,b)=>(b.urgency||0)-(a.urgency||0);
+  return mode==='due'?(a,b)=>due(a,b)||urg(a,b)||ord(a,b):mode==='urgency'?(a,b)=>urg(a,b)||due(a,b)||ord(a,b):ord};
+function taskDue(t){if(!t.due)return null;const d=parseLocal(t.due),n=Math.round((d-startOfDay(Date.now()))/864e5);
+  return {n,late:n<0,label:n<-1?'Overdue '+(-n)+' days':n===-1?'Due yesterday':n===0?'Due today':n===1?'Tomorrow':n<7?fmtDate(d,{weekday:'long'}):fmtDate(d,{weekday:'short',day:'numeric',month:'short'})}}
+/* one typed line into a task. A day at the END of the line is the deadline (fri, by friday, next tue, tomorrow, 12 dec, 12/12, in 3 days, end of month);
+   ! is high and !! is urgent. Anything else stays in the title untouched. */
+function parseTaskLine(raw){
+  let s=String(raw||'').replace(/^\s*(?:[-*•–·□☐]+|\d{1,3}[.)]|\[[ xX]?\])\s*/,'').trim();if(!s)return null;
+  let urgency=0;
+  s=s.replace(/(^|\s)(!{1,3})(?=\s|$)/g,(m,a,b)=>{urgency=Math.max(urgency,b.length>1?2:1);return a}).replace(/(\S)(!{2,})\s*$/,(m,a)=>{urgency=2;return a}).trim();
+  s=s.replace(/^(urgent|asap)\s*[:,\-–]\s*/i,()=>{urgency=2;return ''}).replace(/\s*[,(\-–]\s*(urgent|asap)\)?\s*$/i,()=>{urgency=2;return ''});
+  if(!urgency&&/\b(urgent|asap)\b/i.test(s))urgency=2;
+  const t0=startOfDay(Date.now());let due='';
+  const DOW={sun:0,mon:1,tue:2,tues:2,wed:3,weds:3,thu:4,thur:4,thurs:4,fri:5,sat:6};const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11};
+  const pre='(?:\\s+|^)(?:(?:due|by|on|before|until|for)\\s+)*';const end='[.,;]?\\s*$';
+  const near=(m,d,y)=>{let dt=new Date(y||new Date().getFullYear(),m,d).getTime();if(!y&&dt<t0-60*864e5)dt=new Date(new Date().getFullYear()+1,m,d).getTime();return dt};
+  const tryRe=(re,fn)=>{if(due)return;const m=s.match(re);if(!m)return;const d=fn(m);if(d==null||isNaN(d))return;const rest=s.slice(0,m.index).replace(/[\s,\-–:]+$/,'');if(!rest)return;due=dayKey(d);s=rest};
+  tryRe(new RegExp(pre+'(today|tonight|tomorrow|tmrw)'+end,'i'),m=>addDays(t0,/^to(day|night)$/i.test(m[1])?0:1));
+  tryRe(new RegExp(pre+'(?:the\\s+)?end of (?:the\\s+)?(week|month)'+end,'i'),m=>{if(m[1].toLowerCase()==='week')return addDays(startOfWeek(t0),4)>=t0?addDays(startOfWeek(t0),4):addDays(startOfWeek(t0),11);const d=new Date(t0);return new Date(d.getFullYear(),d.getMonth()+1,0).getTime()});
+  tryRe(new RegExp(pre+'next week'+end,'i'),()=>addDays(startOfWeek(t0),7));
+  tryRe(new RegExp(pre+'in (\\d{1,2}|a|one|two|three) (day|week)s?'+end,'i'),m=>{const n={a:1,one:1,two:2,three:3}[m[1].toLowerCase()]||+m[1];return addDays(t0,n*(m[2].toLowerCase()==='week'?7:1))});
+  tryRe(new RegExp(pre+'(this\\s+|next\\s+)?(sun|mon|tues?|wed(?:nes|s)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?'+end,'i'),m=>{const k=m[2].toLowerCase().replace(/nes$|ur$/,'');const wd=DOW[k];if(wd==null)return null;
+    if(/next/i.test(m[1]||''))return addDays(startOfWeek(t0),7+((wd+6)%7));let n=(wd-new Date(t0).getDay()+7)%7;if(!n&&!/this/i.test(m[1]||''))n=7;return addDays(t0,n)});
+  const mon='(jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*';
+  tryRe(new RegExp(pre+'(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?\\s+'+mon+'(?:\\s+(\\d{4}))?'+end,'i'),m=>near(MON[m[2].toLowerCase()],+m[1],+m[3]||0));
+  tryRe(new RegExp(pre+mon+'\\s+(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(\\d{4}))?'+end,'i'),m=>near(MON[m[1].toLowerCase()],+m[2],+m[3]||0));
+  tryRe(new RegExp(pre+'(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{2,4}))?'+end),m=>{const d=+m[1],mo=+m[2];if(d<1||d>31||mo<1||mo>12)return null;let y=+m[3]||0;if(y&&y<100)y+=2000;return near(mo-1,d,y)});
+  s=s.replace(/\s+/g,' ').replace(/[.;,]+$/,'').trim();if(!s)return null;
+  return {title:s.charAt(0).toUpperCase()+s.slice(1),due,urgency}}
+/* a pasted or dictated block into lines: one per line; a single run-on paragraph is split at sentence ends and semicolons */
+function taskLines(text){let ls=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(ls.length===1&&ls[0].length>40)ls=ls[0].split(/\s*;\s*|(?<=[a-z0-9)!])\.\s+(?=[A-Z])/).map(x=>x.trim()).filter(Boolean);
+  return ls.map(parseTaskLine).filter(Boolean)}
+function addTasks(list){if(!list.length)return 0;let o=myTasks().reduce((m,t)=>Math.max(m,t.order||0),0);const now=Date.now();
+  list.forEach((p,i)=>put('tasks',null,{title:p.title,person:S.person,due:p.due||'',urgency:p.urgency||0,clientId:'',notes:'',order:++o,created:now+i,done:null}));return list.length}
+function taskMeta(t){const d=taskDue(t),c=t.clientId&&client(t.clientId);
+  return [d&&!t.done?'<span class="tk-due'+(d.late?' late':d.n===0?' now':'')+'">'+d.label+'</span>':'',t.urgency&&!t.done?'<span class="tk-u u'+t.urgency+'">'+URG[t.urgency]+'</span>':'',
+    c?'<span class="chip"><span class="dot" style="background:'+colour(t.clientId)+'"></span>'+esc(c.name)+'</span>':'',t.done?'<span>'+fmtTime(t.done)+'</span>':'',t.notes?'<span class="tk-n">'+esc(t.notes.length>60?t.notes.slice(0,60)+'…':t.notes)+'</span>':''].filter(Boolean).join('')}
+function taskRow(t,o){o=o||{};const going=S.tkGoing&&S.tkGoing[t.id];const meta=taskMeta(t);
+  return '<div class="tk'+(t.done?' done':'')+(going?' going':'')+(!t.done&&t.urgency?' u'+t.urgency:'')+(o.next?' tk-next':'')+'" data-tk="'+t.id+'">'+
+    '<button class="tk-box" data-act="'+(t.done?'tkundone':'tkdone')+'" data-v="'+t.id+'" aria-label="'+(t.done?'Put back on the list: ':'Tick off: ')+esc(t.title)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+
+    '<button class="tk-main" data-act="tkedit" data-v="'+t.id+'">'+(o.next?'<span class="eyebrow">Next up</span>':'')+'<span class="tk-t"><span>'+esc(t.title)+'</span></span>'+(meta?'<span class="tk-m">'+meta+'</span>':'')+'</button>'+
+    (o.grip?'<span class="tk-grip" data-tkgrip title="Drag to reorder" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="5.5" cy="3.5" r="1.2"/><circle cx="10.5" cy="3.5" r="1.2"/><circle cx="5.5" cy="8" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="5.5" cy="12.5" r="1.2"/><circle cx="10.5" cy="12.5" r="1.2"/></svg></span>':'')+'</div>'}
+const tkSoundOn=()=>{try{return localStorage.getItem('qm-tksound')!=='off'}catch(e){return true}};
+function vTasksBody(){
+  const mine=myTasks(),open=mine.filter(t=>!t.done),done=mine.filter(t=>t.done).sort((a,b)=>b.done-a.done);
+  const tab=S.tkTab==='done'?'done':'todo';let mode='order';try{mode=localStorage.getItem('qm-tksort')||'order'}catch(e){}
+  const d0=startOfDay(Date.now()),doneToday=done.filter(t=>t.done>=d0).length,tot=open.length+doneToday;
+  let h=tot?'<div class="tk-prog"><div class="tk-bar"><i style="width:'+Math.round(doneToday/tot*100)+'%"></i></div><span class="note num">'+(open.length?doneToday+' of '+tot+' done today':'All '+tot+' done today')+'</span></div>':'';
+  h+='<div class="tk-tools"><div class="seg"><button data-act="tktab" data-v="todo" aria-pressed="'+(tab==='todo')+'">To do'+(open.length?' · '+open.length:'')+'</button><button data-act="tktab" data-v="done" aria-pressed="'+(tab==='done')+'">Done'+(done.length?' · '+done.length:'')+'</button></div>'+
+    (tab==='todo'&&open.length>1?'<div class="seg">'+[['order','My order'],['due','Deadline'],['urgency','Urgency']].map(([k,l])=>'<button data-act="tksort" data-v="'+k+'" aria-pressed="'+(mode===k)+'">'+l+'</button>').join('')+'</div>':'')+'</div>';
+  if(tab==='todo'){
+    if(!open.length)h+='<section class="panel"><div class="empty">'+(doneToday?'<b>All done.</b> '+doneToday+' ticked off today. Nothing left on '+esc(name(S.person))+'’s list.':'<b>Nothing on '+esc(name(S.person))+'’s list.</b> Type a task above and press Enter, or use Add several to bring in a whole list at once.')+'</div></section>';
+    else{const ls=open.slice().sort(taskSorter(mode));h+='<section class="panel tk-panel"><div class="tk-list" id="tk-list">'+ls.map((t,i)=>taskRow(t,{grip:mode==='order'&&ls.length>1,next:mode==='order'&&i===0&&ls.length>1})).join('')+'</div></section>'+
+      (mode==='order'&&ls.length>1?'<p class="note" style="margin:10px 4px 0">Drag the dots to put them in the order you’ll do them.</p>':'')}
+  }else{
+    if(!done.length)h+='<section class="panel"><div class="empty"><b>Nothing ticked off yet.</b> Everything you finish is kept here.</div></section>';
+    else{const w0=startOfWeek(Date.now());const max=S.tkDoneMax||60;const show=done.slice(0,max);const days=[];show.forEach(t=>{const k=dayKey(t.done);let g=days[days.length-1];if(!g||g.k!==k){g={k,ts:[]};days.push(g)}g.ts.push(t)});
+      h+='<p class="note num" style="margin:0 4px 12px">'+done.filter(t=>t.done>=w0).length+' this week · '+done.length+' in all</p>'+
+        days.map(g=>{const n=Math.round((d0-parseLocal(g.k))/864e5);return '<div class="tk-day eyebrow">'+(n===0?'Today':n===1?'Yesterday':fmtDate(parseLocal(g.k),{weekday:'long',day:'numeric',month:'long'}))+' · '+g.ts.length+'</div><section class="panel tk-panel"><div class="tk-list">'+g.ts.map(t=>taskRow(t)).join('')+'</div></section>'}).join('')+
+        (done.length>max?'<p style="margin:14px 4px 0"><button class="link" data-act="tkmore">Show older</button></p>':'')}
+  }
+  return h+'<p style="margin:18px 4px 0"><button class="link" data-act="tksound">Tick sound: '+(tkSoundOn()?'on':'off')+'</button></p>'}
+function vTasks(){
+  return '<div class="panel-head"><h1>Tasks</h1><button class="btn small" data-act="tkbulk">Add several</button></div>'+
+    '<div class="tk-add"><input type="text" id="tk-new" data-draft="tknew" value="'+esc(S.draft.tknew||'')+'" placeholder="Add a task…" title="End with a day (fri, tomorrow, 12 dec) for a deadline, ! for high, !! for urgent" autocomplete="off" enterkeyhint="done" aria-label="New task"><button class="btn" data-act="tkadd">Add</button></div>'+
+    '<div id="tk-body">'+vTasksBody()+'</div>'}
+function tasksTodayPanel(){const t0=dayKey(Date.now());const open=openTasks();if(!open.length)return '';
+  const hot=open.filter(t=>(t.due&&t.due<=t0)||t.urgency===2).sort(taskSorter('due'));if(!hot.length)return '';
+  return '<section class="panel" style="margin-top:16px"><div class="panel-head"><h3>Tasks for today</h3><button class="link" data-act="nav" data-v="tasks">All tasks · '+open.length+'</button></div><div class="tk-list">'+hot.slice(0,6).map(t=>taskRow(t)).join('')+'</div>'+(hot.length>6?'<p class="note" style="margin:10px 0 0">and '+(hot.length-6)+' more</p>':'')+'</section>'}
+function addTaskFromInput(){const i=document.getElementById('tk-new');const p=parseTaskLine(i?i.value:S.draft.tknew);if(!p){if(i)i.focus();return}
+  addTasks([p]);S.draft.tknew='';if(i){i.value='';i.focus()}S.tkTab='todo';haptic('light')}
+/* the reward: tick draws, the circle pops, a burst flies out, a two-note chime, the title strikes through, then the row folds away */
+let tkAudio=null;
+function tkSound(big){if(!tkSoundOn())return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;tkAudio=tkAudio||new AC();const ac=tkAudio;if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime;(big?[659.3,784,987.8,1318.5]:[783.99,1174.66]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;const at=t+i*(big?0.09:0.07);
+    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(0.11,at+0.012);g.gain.exponentialRampToValueAtTime(0.0001,at+(big?0.7:0.42));o.connect(g).connect(ac.destination);o.start(at);o.stop(at+0.8)})}catch(e){}}
+const TK_FX=['#A7B3A0','#DDD5C3','#C49A4A','#B4725A','#6E86A0','#B07A8A'];
+function tkBurst(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const box=document.createElement('div');box.className='tk-fx';document.body.appendChild(box);
+  const ring=document.createElement('i');ring.style.cssText='left:'+(cx-12)+'px;top:'+(cy-12)+'px;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px #A7B3A0';box.appendChild(ring);
+  ring.animate([{transform:'scale(1)',opacity:.9},{transform:'scale(2.6)',opacity:0}],{duration:520,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'});
+  for(let i=0;i<16;i++){const p=document.createElement('i');const a=(i/16)*Math.PI*2+Math.random()*.4,d=34+Math.random()*38,sz=4+Math.random()*4;
+    p.style.cssText='left:'+(cx-sz/2)+'px;top:'+(cy-sz/2)+'px;width:'+sz+'px;height:'+sz+'px;background:'+TK_FX[i%TK_FX.length]+';border-radius:'+(i%3?'50%':'1px');box.appendChild(p);
+    p.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d-6)+'px) scale(1) rotate('+(Math.random()*240-120)+'deg)',opacity:1,offset:.6},{transform:'translate('+Math.cos(a)*d*1.15+'px,'+(Math.sin(a)*d*1.15+14)+'px) scale(.2)',opacity:0}],{duration:620+Math.random()*220,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'})}
+  setTimeout(()=>box.remove(),1000)}
+function tkParty(){tkSound(true);haptic('heavy');if(matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate)return;
+  const box=document.createElement('div');box.className='tk-fx';document.body.appendChild(box);const W=innerWidth,H=innerHeight;
+  for(let i=0;i<70;i++){const p=document.createElement('i');const x=Math.random()*W,sz=5+Math.random()*6;p.style.cssText='left:'+x+'px;top:-14px;width:'+sz+'px;height:'+(sz*(i%2?1:1.8))+'px;background:'+TK_FX[i%TK_FX.length]+';border-radius:'+(i%3?'1px':'50%');box.appendChild(p);
+    p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+(Math.random()*160-80)+'px,'+(H*(.55+Math.random()*.5))+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:1,offset:.8},{transform:'translate('+(Math.random()*160-80)+'px,'+(H+30)+'px) rotate(400deg)',opacity:0}],{duration:1500+Math.random()*1300,delay:Math.random()*350,easing:'cubic-bezier(.2,.6,.4,1)',fill:'forwards'})}
+  setTimeout(()=>box.remove(),3400)}
+function tickTask(id,btn){const t=S.tasks[id];S.tkGoing=S.tkGoing||{};if(!t||t.done||S.tkGoing[id])return;S.tkGoing[id]=1;
+  const row=btn&&btn.closest('.tk');if(row)row.classList.add('going');if(btn)tkBurst(btn);tkSound();haptic('heavy');
+  const left=openTasks().filter(x=>!S.tkGoing[x.id]).length;
+  setTimeout(()=>{if(row&&row.isConnected){row.style.height=row.offsetHeight+'px';void row.offsetHeight;row.classList.add('gone')}},560);
+  setTimeout(()=>{delete S.tkGoing[id];if(!S.tasks[id])return;userAt=Date.now();patch('tasks',id,{done:Date.now()});
+    if(!left){tkParty();toast('That’s everything. List cleared.',{undo:true})}else toast('Ticked off · '+left+' to go',{undo:true})},860)}
+function openTaskModal(id){const t=S.tasks[id];if(!t)return;
+  S.modal={type:'task',id,html:()=>'<h2>'+(t.done?'Done task':'Task')+'</h2>'+
+    '<label class="f">Task<textarea id="tk-title" rows="2">'+esc(t.title)+'</textarea></label>'+
+    '<div class="row"><label class="f">Deadline<input type="date" id="tk-due" value="'+esc(t.due||'')+'"></label><label class="f">Urgency<select id="tk-urg">'+URG.map((u,i)=>'<option value="'+i+'" '+((t.urgency||0)===i?'selected':'')+'>'+u+'</option>').join('')+'</select></label></div>'+
+    '<div class="row"><label class="f">Client<select id="tk-client">'+clientOptions(t.clientId,true)+(t.clientId&&client(t.clientId)&&client(t.clientId).archived?'<option value="'+t.clientId+'" selected>'+esc(cname(t.clientId))+'</option>':'')+'</select></label><label class="f">Whose list<select id="tk-person">'+PEOPLE.map(p=>'<option value="'+p.id+'" '+((t.person||'samuel')===p.id?'selected':'')+'>'+esc(name(p.id))+'</option>').join('')+'</select></label></div>'+
+    '<label class="f">Notes<textarea id="tk-notes" rows="2" placeholder="Anything you need to remember">'+esc(t.notes||'')+'</textarea></label>'+
+    (t.done?'<p class="note">Ticked off '+fmtDate(t.done,{weekday:'long',day:'numeric',month:'long'})+' at '+fmtTime(t.done)+'.</p>':'')+
+    '<div class="acts"><button class="btn ghost small" data-act="tkdel" data-v="'+id+'">Delete</button>'+(!t.done?'<button class="btn ghost small" data-act="tktop" data-v="'+id+'">Do first</button>':'')+'<button class="btn ghost" data-act="closemodal">Cancel</button><button class="btn" data-act="tksave" data-v="'+id+'">Save</button></div>'};
+  renderModal()}
+function saveTaskForm(id){const t=S.tasks[id];if(!t)return;const g=k=>document.getElementById(k).value;const title=g('tk-title').replace(/\s+/g,' ').trim();if(!title){document.getElementById('tk-title').focus();return}
+  const person=g('tk-person');const moved=person!==(t.person||'samuel');
+  const order=moved?Object.values(S.tasks).filter(x=>(x.person||'samuel')===person).reduce((m,x)=>Math.max(m,x.order||0),0)+1:t.order;
+  const data={title,due:g('tk-due')||'',urgency:+g('tk-urg')||0,clientId:g('tk-client')||'',notes:g('tk-notes').trim(),person,order};closeModal();patch('tasks',id,data);
+  toast(moved?'Moved to '+name(person)+'’s list':'Saved',moved?{undo:true}:undefined)}
+/* Add several: a box you type, paste, dictate or scan a list into. The preview shows what each line will become before anything is added. */
+function bulkPreviewHtml(){const ps=taskLines(S.tkBulk||'');if(!ps.length)return '';
+  return '<div class="tk-prev">'+ps.map(p=>'<div><span class="tk-t">'+esc(p.title)+'</span><span class="tk-m">'+(p.due?'<span class="tk-due">'+taskDue(p).label+'</span>':'')+(p.urgency?'<span class="tk-u u'+p.urgency+'">'+URG[p.urgency]+'</span>':'')+'</span></div>').join('')+'</div>'}
+function bulkSync(){const n=taskLines(S.tkBulk||'').length;const pv=document.getElementById('tk-prevbox');if(pv)pv.innerHTML=bulkPreviewHtml();const b=document.getElementById('tk-bulkgo');if(b){b.textContent=n?'Add '+n+' task'+(n===1?'':'s'):'Add tasks';b.disabled=!n}}
+const tkSR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
+let tkRec=null;
+function tkMicBtn(){const b=document.getElementById('tk-mic');if(b){b.classList.toggle('on',!!tkRec);b.lastChild.textContent=tkRec?'Listening… tap to stop':'Speak your tasks'}}
+function tkMicStop(){if(tkRec){try{tkRec.stop()}catch(e){}}}
+function tkMic(){const SR=tkSR();if(!SR)return;if(tkRec){tkMicStop();return}
+  const r=new SR();r.lang='en-GB';r.continuous=true;r.interimResults=true;let base=S.tkBulk||'';if(base&&!/\n$/.test(base))base+='\n';let fin='';
+  const say=x=>x.split(/[,.]?\s*\b(?:next task|new task|next one|new line)\b[,.]?\s*/i).map(y=>y.trim()).filter(Boolean).map(y=>y.charAt(0).toUpperCase()+y.slice(1)).join('\n');
+  const set=v=>{S.tkBulk=v;const ta=document.getElementById('tk-bulk');if(ta){ta.value=v;ta.scrollTop=ta.scrollHeight}bulkSync()};
+  r.onresult=e=>{if(!S.modal||S.modal.type!=='tkbulk'){tkMicStop();return}let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i][0].transcript.trim();if(!x)continue;if(e.results[i].isFinal){const y=say(x);if(y)fin+=y+'\n'}else interim+=x+' '}set(base+fin+interim.trim())};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('The microphone is blocked here. Use the mic on your keyboard instead.');else if(e.error!=='no-speech'&&e.error!=='aborted')toast('Couldn’t listen. Use the mic on your keyboard instead.')};
+  r.onend=()=>{tkRec=null;tkMicBtn()};
+  try{r.start();tkRec=r;tkMicBtn()}catch(e){tkRec=null;toast('Couldn’t start listening. Use the mic on your keyboard instead.')}}
+function openTaskBulk(){
+  S.modal={type:'tkbulk',html:()=>'<h2>Add several tasks</h2>'+
+    '<p class="note" style="margin-top:0">One task per line. Type or paste a list'+(tkSR()?', speak it,':'')+' or on the phone use the keyboard’s mic or Scan Text to read a written list with the camera. End a line with a day (fri, tomorrow, 12 dec) to set a deadline, ! for high and !! for urgent.</p>'+
+    '<textarea id="tk-bulk" rows="7" placeholder="Send invoice to Mark friday&#10;Book the van for the shoot 12 dec !&#10;Back up the rushes today !!" autocapitalize="sentences">'+esc(S.tkBulk||'')+'</textarea>'+
+    (tkSR()?'<button class="btn ghost tk-mic" id="tk-mic" data-act="tkmic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Speak your tasks</span></button><p class="note" style="margin:6px 0 0">Pause between tasks, or say “next task”.</p>':'')+
+    '<div id="tk-prevbox">'+bulkPreviewHtml()+'</div>'+
+    '<div class="acts"><button class="btn ghost" data-act="closemodal">Cancel</button><button class="btn" id="tk-bulkgo" data-act="tkbulkadd">Add tasks</button></div>',
+    after:root=>{bulkSync();const ta=root.querySelector('#tk-bulk');if(ta&&!S.tkBulkShown){S.tkBulkShown=true;ta.focus()}}};
+  S.tkBulkShown=false;renderModal()}
+/* drag a task by its dots to change the order. The row follows the finger; rows it passes step aside; the new order is saved on release. */
+(function(){let g=null;
+  const py=e=>e.clientY+scrollY;
+  document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-tkgrip]');if(!h||g)return;const row=h.closest('.tk');if(!row)return;e.preventDefault();
+    g={row,list:row.parentNode,y0:py(e),pid:e.pointerId,moved:false};S.tkDrag=true;row.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(x){}haptic('light')});
+  const step=(sib,before)=>{const a=sib.getBoundingClientRect().top,r0=g.row.offsetTop;if(before)g.list.insertBefore(g.row,sib);else g.list.insertBefore(g.row,sib.nextSibling);
+    g.y0+=g.row.offsetTop-r0;const b=sib.getBoundingClientRect().top;if(sib.animate)sib.animate([{transform:'translateY('+(a-b)+'px)'},{transform:'none'}],{duration:180,easing:'cubic-bezier(.16,1,.3,1)'});g.moved=true;haptic('light')};
+  document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.pid)return;e.preventDefault();
+    if(e.clientY<90)scrollBy(0,-10);else if(e.clientY>innerHeight-110)scrollBy(0,10);
+    for(let i=0;i<4;i++){const prev=g.row.previousElementSibling,next=g.row.nextElementSibling;
+      if(prev&&e.clientY<prev.getBoundingClientRect().top+prev.offsetHeight/2)step(prev,true);else if(next&&e.clientY>next.getBoundingClientRect().top+next.offsetHeight/2)step(next,false);else break}
+    g.row.style.transform='translateY('+(py(e)-g.y0)+'px)'});
+  const up=e=>{if(!g||(e.pointerId!=null&&e.pointerId!==g.pid))return;const d=g;g=null;S.tkDrag=false;d.row.classList.remove('drag');d.row.style.transform='';
+    if(d.moved){userAt=Date.now();[...d.list.querySelectorAll('.tk')].forEach((el,i)=>{const t=S.tasks[el.dataset.tk];if(t&&t.order!==i+1)patch('tasks',t.id,{order:i+1})})}render()};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+})();
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='tk-new'&&!ev.isComposing){ev.preventDefault();addTaskFromInput()}});
+document.addEventListener('input',ev=>{if(ev.target.id==='tk-bulk'){S.tkBulk=ev.target.value;bulkSync()}});
+
 /* ---------- views ---------- */
-const TABS=[['today','Today'],['schedule','Schedule'],['clients','Clients'],['team','Team'],['drives','Drives'],['invoicing','To invoice'],['insights','Insights'],['costs','Costs'],['settings','Settings']];
+const TABS=[['today','Today'],['tasks','Tasks'],['schedule','Schedule'],['clients','Clients'],['team','Team'],['drives','Drives'],['invoicing','To invoice'],['insights','Insights'],['costs','Costs'],['settings','Settings']];
 function renderChrome(){
   $('#personSeg').innerHTML=PEOPLE.map(p=>{const n=name(p.id);return '<button data-act="person" data-v="'+p.id+'" aria-pressed="'+(S.person===p.id)+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"'+(S.peek&&S.peek.id===p.id&&S.peek.until>Date.now()?' class="peek"':'')+'>'+esc(n.slice(0,1))+'<span class="rest" aria-hidden="true">'+esc(n.slice(1))+'</span></button>'}).join('');
-  const IC={today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',schedule:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',clients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-5-6.3"/>',drives:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 14h5"/><circle cx="16.5" cy="12" r=".6"/>',team:'<circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="4.5" cy="10" r="2"/><circle cx="19.5" cy="10" r="2"/>',invoicing:'<path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M8 8h8M8 12h8M8 16h5"/>',insights:'<path d="M3 20h18M6 17V10M11 17V5M16 17v-7M21 17V8"/>',costs:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 14.5h4"/>',settings:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="10" cy="17" r="1.8"/>'};
+  const IC={tasks:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>',today:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',schedule:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',clients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-5-6.3"/>',drives:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 14h5"/><circle cx="16.5" cy="12" r=".6"/>',team:'<circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="4.5" cy="10" r="2"/><circle cx="19.5" cy="10" r="2"/>',invoicing:'<path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M8 8h8M8 12h8M8 16h5"/>',insights:'<path d="M3 20h18M6 17V10M11 17V5M16 17v-7M21 17V8"/>',costs:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 14.5h4"/>',settings:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="10" cy="17" r="1.8"/>'};
   $('#tabs').innerHTML=TABS.map(([k,l])=>'<button class="t-'+k+(k==='drives'&&DRIVES.some(driveLow)?' alert':'')+'" data-act="nav" data-v="'+k+'" '+(S.view===k?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'+l+'</button>').join('')+
     (()=>{const cur=MORE.find(k=>k===S.view);return '<button class="t-more'+(cur?' on':'')+(S.moreOpen?' open':'')+(DRIVES.some(driveLow)?' alert':'')+'" data-act="more" aria-expanded="'+!!S.moreOpen+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>More'+(cur?'<span class="pg">'+TABS.find(t=>t[0]===cur)[1]+'</span>':'')+'</button>'})();
   /* on the phone the bar keeps Team, Clients, Today, Schedule; the rest fan up from More */
@@ -1395,14 +1597,16 @@ function renderChrome(){
   mm.innerHTML=S.moreOpen?'<div class="mscrim" data-act="more"></div><div class="mlist">'+MORE.map(k=>'<button class="'+(S.view===k?'cur':'')+(k==='drives'&&DRIVES.some(driveLow)?' alert':'')+'" data-act="nav" data-v="'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'+TABS.find(t=>t[0]===k)[1]+'</button>').join('')+'</div>':'';
   document.body.classList.toggle('morepage',MORE.includes(S.view));
 }
-const MORE=['invoicing','insights','costs','drives','settings'];
+const MORE=['team','invoicing','insights','costs','drives','settings'];
 let renderQueued=false;
 function render(){ if(renderQueued)return; renderQueued=true; requestAnimationFrame(()=>{renderQueued=false;doRender()}) }
 function doRender(){
+  if(S.tkDrag)return;
   renderChrome();
   document.body.classList.toggle('locked',!!S.locked);if(S.locked){closeShotList(true);$('#view').innerHTML=vLock();renderLive();return}
   const v=S.view;let h='';
-  if(v==='today')h=vToday();else if(v==='schedule')h=vSchedule();else if(v==='clients')h=S.client&&client(S.client)?vClient(S.client):vClients();
+  if(v==='tasks'&&!S.locked&&$('#view').dataset.key==='tasks||'&&$('#tk-body')&&$('#tk-new')){$('#tk-body').innerHTML=vTasksBody();renderLive();if(window.QMShots&&QMShots.open())QMShots.refresh();return}
+  if(v==='today')h=vToday();else if(v==='tasks')h=vTasks();else if(v==='schedule')h=vSchedule();else if(v==='clients')h=S.client&&client(S.client)?vClient(S.client):vClients();
   else if(v==='team')h=vTeam();else if(v==='drives')h=vDrives();else if(v==='invoicing')h=vInvoicing();else if(v==='insights')h=vInsights();else if(v==='costs')h=vCosts();else h=vSettings();
   const view=$('#view');const key=v+'|'+(S.client||'')+'|'+(v==='clients'?S.sub||'':'');
   view.innerHTML=h; if(!view.dataset.key)view.dataset.key=key;  // no fade when the app opens, only when you change page
@@ -1466,7 +1670,7 @@ function vToday(){
   const toInv=activeClients().reduce((s,c)=>s+unbilled(c.id).total,0);const nToInv=activeClients().reduce((s,c)=>s+unbilled(c.id).lines.length,0);
   return '<div class="panel-head"><h1>'+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</h1><button class="eyebrow num link" style="text-decoration:none" data-act="nav" data-v="invoicing">'+gbp(toInv)+' to invoice · '+nToInv+' line'+(nToInv===1?'':'s')+'</button></div>'+
   filmingToday(d0)+shotListsPanel()+ditPanel('today')+requestsPanel()+lowDrivesNudge()+billsNudge()+backupNudge()+
-  '<div class="grid g2">'+cards+'</div>'+
+  '<div class="grid g2">'+cards+'</div>'+tasksTodayPanel()+
   inProgressPanel()+(()=>{const ex=[unassignedPanel(),pencilsPanel()].filter(Boolean);return ex.length?'<div class="grid g2" style="margin-top:16px">'+ex.join('')+'</div>':''})()+
   '<div class="grid g2" style="margin-top:16px"><section class="panel"><div class="panel-head"><h3>Logged today</h3><button class="link" data-act="manual">Add time</button></div><div class="list">'+list+'</div></section>'+
   '<section class="panel"><div class="panel-head"><h3>Coming up</h3><button class="link" data-act="nav" data-v="schedule">Schedule</button></div>'+upl+'</section></div>';
@@ -1865,7 +2069,7 @@ function renderModal(){
 /* ===== global search: ⌘K / Ctrl+K, / or the search button. Type anything, jump straight to it. ===== */
 function searchIndex(){const out=[];const now=Date.now();
   const page=(t,sub,act,v,ic)=>out.push({g:'Go to',t,sub,act,v,k:t+' '+sub});
-  page('Today','Clock in, today’s work','nav','today');page('Schedule','Calendar','nav','schedule');page('Clients & projects','','nav','clients');page('Team','Crew, pencils and bookings','nav','team');page('To invoice','','nav','invoicing');page('Insights','Money and hours','nav','insights');page('Costs','Subscriptions, insurance, bills','nav','costs');page('Settings','','nav','settings');
+  page('Today','Clock in, today’s work','nav','today');page('Tasks','Your to-do list','nav','tasks');page('Schedule','Calendar','nav','schedule');page('Clients & projects','','nav','clients');page('Team','Crew, pencils and bookings','nav','team');page('To invoice','','nav','invoicing');page('Insights','Money and hours','nav','insights');page('Costs','Subscriptions, insurance, bills','nav','costs');page('Settings','','nav','settings');
   out.push({g:'Do',t:'New booking',sub:'',act:'newevent',k:'new booking add job book day'},{g:'Do',t:'New project',sub:'',act:'newproject',k:'new project'},{g:'Do',t:'Add client',sub:'',act:'newclient',k:'new client add'},{g:'Do',t:'Add team member',sub:'',act:'newcrew',k:'new crew team add person freelancer'},{g:'Do',t:'Add time',sub:'',act:'manual',k:'add time hours log'});
   Object.values(S.clients).forEach(c=>out.push({g:'Clients',t:c.name,sub:(rateCard(c).billing==='retainer'?'Retainer':'Client')+(c.archived?' · archived':''),act:'openclient',v:c.id,c:c.colour,k:c.name+' '+(c.email||'')+' '+(c.notes||'')}));
   Object.values(S.projects).filter(p=>pstatus(p)!=='cancelled').forEach(p=>out.push({g:'Projects',t:p.title,sub:cname(p.clientId)+' · '+(pstatus(p)==='active'?'open':pstatus(p))+' · '+projectPriceLabel(p),act:'qproject',v:p.id,c:colour(p.clientId),k:p.title+' '+cname(p.clientId)+' '+projectGenre(p.id)+' '+(p.notes||'')}));
@@ -3371,6 +3575,20 @@ document.addEventListener('click',async ev=>{
     case 'drfolders':S.drOpen={...(S.drOpen||{}),[v]:!(S.drOpen||{})[v]};render();break;
     case 'drrelink':S.drEdit=v;render();break;
     case 'filmhide':filmHide(v);pushUndo(()=>filmUnhide(v));render();toast('Removed from Today',{undo:true});break;
+    case 'tkadd':addTaskFromInput();break;
+    case 'tkdone':tickTask(v,b);break;
+    case 'tkundone':patch('tasks',v,{done:null});toast('Back on the list',{undo:true});break;
+    case 'tkedit':openTaskModal(v);break;
+    case 'tksave':saveTaskForm(v);break;
+    case 'tkdel':{const nm=S.tasks[v]&&S.tasks[v].title;closeModal();remove('tasks',v);toast('Deleted'+(nm?' “'+(nm.length>28?nm.slice(0,28)+'…':nm)+'”':''),{undo:true});break}
+    case 'tktop':{const mn=openTasks().reduce((m,t)=>Math.min(m,t.order||0),Infinity);closeModal();patch('tasks',v,{order:(isFinite(mn)?mn:1)-1});try{localStorage.setItem('qm-tksort','order')}catch(e){}toast('Moved to the top',{undo:true});break}
+    case 'tktab':S.tkTab=v;render();break;
+    case 'tksort':try{localStorage.setItem('qm-tksort',v)}catch(e){}render();break;
+    case 'tkmore':S.tkDoneMax=(S.tkDoneMax||60)+100;render();break;
+    case 'tksound':{const on=tkSoundOn();try{localStorage.setItem('qm-tksound',on?'off':'on')}catch(e){}if(!on)tkSound();render();break}
+    case 'tkbulk':openTaskBulk();break;
+    case 'tkmic':tkMic();break;
+    case 'tkbulkadd':{tkMicStop();const ps=taskLines(S.tkBulk||'');if(!ps.length)break;closeModal();addTasks(ps);S.tkBulk='';S.tkTab='todo';toast('Added '+ps.length+' task'+(ps.length===1?'':'s'),{undo:true});break}
     case 'undo':$('#toastRoot').innerHTML='';undo();break;
     case 'more':S.moreOpen=!S.moreOpen;renderChrome();break;
     case 'billsnooze':try{localStorage.setItem('qm-billsnooze',v)}catch(e){}render();toast('Hidden until another bill comes into the week');break;
