@@ -42,6 +42,12 @@ Typing in the box at the top adds one task. **Add several** takes a whole list, 
 
 Tasks are ordinary records (`tasks`), so they sync, work offline, undo and are in the nightly backup. No database change is needed.
 
+## Support hours
+
+A project can put a **Support hours** button on Today (Edit project, tick "Support hours button on Today" and set a worth per hour). One tap opens a short sheet: hours, my own fix or a call, who asked, and whether it needed Samuel. Each one is saved as a normal time entry with a `support` field, so it counts in hours and retainer delivery like any other time, with no clock. "See the log" gives the month's tally: hours, times, value at the rate, who asked most, and how often it was not needed. The rate only values the tally; nothing is invoiced from it. No database change is needed.
+
+Shot lists on Today have a **Hide** button. A hidden list stays on its project and comes back by itself if a later shoot day is added.
+
 ## Agreements
 
 International Collective's client page has an **Agreements** panel for the Data Processing Agreement and the Services and Licence Agreement. Samuel reads and signs one in Studio, which creates a private link (`sheets.quietmedia.co.uk/agreement/`) for the client to read and sign. The text lives in `agreements.js`; once Samuel signs, the text is stored and fingerprinted (SHA-256), and editing `agreements.js` only affects agreements created after that.
