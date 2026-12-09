@@ -717,7 +717,7 @@ const DEAD={};            // local tombstones per collection: {id: deletedAt}
 const DIRTY={};           // records changed on this device and not yet saved: {col:{id:true}}
 let sb=null, ORG=null, pushTimer=null, pollTimer=null, pushing=false, SINCE=0, chan=null;
 S.sync={state:'idle',last:0,err:''};S.user=null;
-const APP_VERSION=68;
+const APP_VERSION=69;
 const CACHE_KEY='qm-db';
 function cacheLoad(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||'null')}catch(e){return null}}
 let cacheTimer=null;
@@ -1416,12 +1416,63 @@ async function importShotList(pid,file){const p=S.projects[pid];if(!p)return;
 function deleteShotList(lid){const l=S.shotlists[lid];if(!l)return;closeShotList();userAt=Date.now();undoBreak();
   listShots(lid).forEach(s=>remove('shots',s.id));Object.values(S.shotnotes).filter(n=>n.listId===lid).forEach(n=>remove('shotnotes',n.id));remove('shotlists',lid);undoBreak();
   toast('Shot list deleted',{undo:true})}
-/* Today: shot lists that are still being shot, one tap from the phone on set */
+/* Today: shot lists that are still being shot, one tap from the phone on set. Hide takes one off Today (todayOff = the day it was hidden);
+   it stays on its project and comes back by itself if a later shoot day is added. */
 function shotListsPanel(){const t0=dayKey(startOfDay(Date.now())-864e5);
-  const ls=Object.values(S.shotlists).filter(l=>S.projects[l.projectId]&&pstatus(S.projects[l.projectId])!=='cancelled'&&((l.days||[]).some(d=>d.date>=t0)||(shotStats(l.id).n&&shotStats(l.id).done<shotStats(l.id).n&&(l.days||[]).some(d=>d.date>=dayKey(Date.now()-30*864e5))))).sort((a,b)=>String((a.days||[]).map(d=>d.date).filter(x=>x>=t0)[0]||'z').localeCompare(String((b.days||[]).map(d=>d.date).filter(x=>x>=t0)[0]||'z')));
+  const ls=Object.values(S.shotlists).filter(l=>S.projects[l.projectId]&&pstatus(S.projects[l.projectId])!=='cancelled'&&(!l.todayOff||(l.days||[]).some(d=>d.date>l.todayOff&&d.date>=t0))&&((l.days||[]).some(d=>d.date>=t0)||(shotStats(l.id).n&&shotStats(l.id).done<shotStats(l.id).n&&(l.days||[]).some(d=>d.date>=dayKey(Date.now()-30*864e5))))).sort((a,b)=>String((a.days||[]).map(d=>d.date).filter(x=>x>=t0)[0]||'z').localeCompare(String((b.days||[]).map(d=>d.date).filter(x=>x>=t0)[0]||'z')));
   if(!ls.length)return '';
   return '<section class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>Shot lists</h3></div><div class="grid" style="gap:8px">'+ls.map(l=>{const next=(l.days||[]).map(d=>d.date).filter(x=>x>=dayKey(Date.now()))[0];
-    return '<button class="btn ghost" style="justify-content:space-between;border-radius:14px;padding:14px 16px;text-align:left;gap:14px" data-act="openshots" data-v="'+l.id+'"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(l.title)+(next?' <span class="note">· '+(next===dayKey(Date.now())?'today':fmtDate(parseLocal(next),{weekday:'short',day:'numeric',month:'short'}))+'</span>':'')+'</span><span class="note" style="flex:none">'+esc(shotListLabel(l))+'</span></button>'}).join('')+'</div></section>'}
+    return '<div style="display:flex;align-items:center;gap:12px"><button class="btn ghost" style="flex:1;min-width:0;justify-content:space-between;border-radius:14px;padding:14px 16px;text-align:left;gap:14px" data-act="openshots" data-v="'+l.id+'"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(l.title)+(next?' <span class="note">· '+(next===dayKey(Date.now())?'today':fmtDate(parseLocal(next),{weekday:'short',day:'numeric',month:'short'}))+'</span>':'')+'</span><span class="note" style="flex:none">'+esc(shotListLabel(l))+'</span></button><button class="link" style="flex:none" data-act="hideshots" data-v="'+l.id+'" aria-label="Take '+esc(l.title)+' off Today">Hide</button></div>'}).join('')+'</div></section>'}
+
+/* ===== Support hours: a project can put a button on Today that logs time in whole hours, with no clock. Each one is a normal
+   time entry carrying support:{kind:'own'|'call',who,worth}, so it counts in hours and retainer delivery like any other time.
+   The hourly rate on the project (p.support.rate) only puts a value on the tally; nothing is invoiced from it. ===== */
+const SUP_HOURS=[1,2,3,4,5,8];
+const supOn=p=>!!(p&&p.support&&p.support.on);
+const supEntries=(pid,from,to)=>Object.values(S.entries).filter(e=>e.projectId===pid&&e.support&&e.end&&(from==null||(e.start>=from&&e.start<to))).sort((a,b)=>b.start-a.start);
+const supH=h=>{const n=Math.round(h*100)/100;return n+(n===1?' hour':' hours')};
+function supStats(es){const o={h:0,n:es.length,callH:0,callN:0,ownH:0,ownN:0,goodH:0,goodN:0,badH:0,badN:0,who:{}};
+  es.forEach(e=>{const h=entryH(e),u=e.support;o.h+=h;if(u.kind==='call'){o.callH+=h;o.callN++;const k=(u.who||'').trim()||'Not noted';const w=o.who[k]=o.who[k]||{name:k,h:0,n:0,bad:0};w.h+=h;w.n++;if(u.worth===false)w.bad++}else{o.ownH+=h;o.ownN++}
+    if(u.worth===false){o.badH+=h;o.badN++}else{o.goodH+=h;o.goodN++}});
+  o.callers=Object.values(o.who).sort((a,b)=>b.n-a.n||b.h-a.h);return o}
+function supCallers(pid){const by={};supEntries(pid).forEach(e=>{const k=(e.support.who||'').trim();if(k)by[k]=(by[k]||0)+1});return Object.keys(by).sort((a,b)=>by[b]-by[a]).slice(0,8)}
+const supTimes=n=>n+(n===1?' time':' times');
+function supportPanel(){const ps=Object.values(S.projects).filter(p=>supOn(p)&&pstatus(p)==='active'&&client(p.clientId)&&!client(p.clientId).archived).sort((a,b)=>a.title.localeCompare(b.title));if(!ps.length)return '';
+  const [a,b]=monthRange(monthKey(Date.now()));
+  return '<section class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>Support hours</h3><span class="note">'+new Date().toLocaleDateString('en-GB',{month:'long'})+'</span></div><div class="grid" style="gap:10px">'+ps.map(p=>{const st=supStats(supEntries(p.id,a,b));const rate=+p.support.rate||0;
+    return '<div class="nudge" style="margin:0"><span class="dot" style="background:'+colour(p.clientId)+'"></span><div><b>'+esc(p.title)+'</b><div class="note">'+(st.n?supH(st.h)+' · '+supTimes(st.n)+(rate?' · '+gbp(st.h*rate):'')+(st.badN?' · '+st.badN+' not needed':''):'Nothing logged this month')+' · <button class="link" data-act="suplog" data-v="'+p.id+'">See the log</button></div></div><button class="btn small" data-act="supadd" data-v="'+p.id+'">Add hours</button></div>'}).join('')+'</div></section>'}
+function supSeg(k,opts,cur){return '<div class="seg" data-supseg="'+k+'" style="flex-wrap:wrap;border-radius:18px">'+opts.map(([v,l])=>'<button type="button" data-act="supset" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(String(cur)===String(v))+'">'+l+'</button>').join('')+'</div>'}
+function openSupportSheet(pid,eid){const e=eid?S.entries[eid]:null;if(e)pid=e.projectId;const p=S.projects[pid];if(!p)return;const u=e&&e.support||{};
+  const s={pid,eid:eid||'',h:e?Math.round(entryH(e)*100)/100:1,kind:u.kind||'own',worth:u.worth===false?'0':'1'};const names=supCallers(pid);
+  const hs=SUP_HOURS.includes(s.h)?SUP_HOURS:SUP_HOURS.concat(s.h).sort((x,y)=>x-y);
+  S.modal={type:'support',s,html:()=>'<h2>'+(e?'Edit support hours':'Add hours')+'</h2><p class="note" style="margin:-8px 0 0">'+esc(p.title)+' · '+esc(cname(p.clientId))+(e?' · '+fmtDate(e.start,{weekday:'short',day:'numeric',month:'short'}):'')+'</p>'+
+    '<div><div class="eyebrow" style="margin-bottom:8px">Hours</div>'+supSeg('h',hs.map(h=>[h,h]),s.h)+'</div>'+
+    '<div><div class="eyebrow" style="margin-bottom:8px">What was it</div>'+supSeg('kind',[['own','My own fix'],['call','A call or request']],s.kind)+'</div>'+
+    '<div id="sup-whobox" style="'+(s.kind==='call'?'':'display:none')+'"><label class="f">Who asked<input type="text" id="sup-who" value="'+esc(u.who||'')+'" placeholder="Name" autocomplete="off"></label>'+(names.length?'<div class="quick" style="margin-top:8px">'+names.map(n=>'<button type="button" data-act="supwho" data-v="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'')+'</div>'+
+    '<div><div class="eyebrow" style="margin-bottom:8px">Was it worth your time</div>'+supSeg('worth',[['1','Worthwhile'],['0','Did not need me']],s.worth)+'</div>'+
+    '<label class="f">Note (optional)<input type="text" id="sup-note" value="'+esc(e?e.task||'':'')+'" placeholder="What it was about"></label><div id="e-confirm"></div>'+
+    '<div class="acts">'+(e?'<button class="btn ghost small" data-act="askdelentry" data-v="'+eid+'">Delete</button>':'')+'<button class="btn ghost" data-act="closemodal">Cancel</button><button class="btn" data-act="supsave">'+(e?'Save':'Add')+'</button></div>',
+    after:()=>{if(document.activeElement&&document.activeElement.blur&&/^sup-/.test(document.activeElement.id||''))document.activeElement.blur()}};
+  renderModal()}
+async function saveSupport(){const m=S.modal;if(!m||m.type!=='support')return;const s=m.s;const p=S.projects[s.pid];if(!p)return;const g=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
+  const h=+s.h||1;const sup={kind:s.kind,who:s.kind==='call'?g('sup-who'):'',worth:s.worth!=='0'};const note=g('sup-note');const ms=h*3.6e6;
+  if(s.eid&&S.entries[s.eid]){const e=S.entries[s.eid];closeModal();await patch('entries',s.eid,{start:e.end-ms<startOfDay(e.start)?startOfDay(e.start):e.end-ms,end:e.end-ms<startOfDay(e.start)?startOfDay(e.start)+ms:e.end,task:note,support:sup});toast('Support hours saved');return}
+  const now=Date.now(),d0=startOfDay(now);const start=now-ms<d0?d0:now-ms;const cat=p.support.category||'Software design';closeModal();
+  await put('entries',null,{person:S.person,clientId:p.clientId,projectId:p.id,eventId:'',category:cat,task:note,start,end:start+ms,billable:BILLABLE_DEFAULT[cat]!==false,support:sup,created:now});
+  const [a,b]=monthRange(monthKey(now));const st=supStats(supEntries(p.id,a,b));toast(supH(h)+' added to '+p.title+' · '+supH(st.h)+' this month',{undo:true})}
+function openSupportLog(pid,mk){const p=S.projects[pid];if(!p)return;
+  S.modal={type:'suplog',pid,mk:mk||monthKey(Date.now()),html:()=>{const k=S.modal.mk;const [a,b]=monthRange(k);const es=supEntries(pid,a,b);const st=supStats(es);const rate=+((S.projects[pid]||{}).support||{}).rate||0;
+    const all=supEntries(pid);const at=supStats(all);const months=all.length?Math.max(1,Math.round((monthRange(monthKey(Date.now()))[0]-monthRange(monthKey(all[all.length-1].start))[0])/(30.44*DAYMS))+1):0;
+    const kv=(l,v)=>'<dt>'+l+'</dt><dd>'+v+'</dd>';const isNow=k>=monthKey(Date.now());
+    return '<h2>Support hours</h2><p class="note" style="margin:-8px 0 0">'+esc(p.title)+' · '+esc(cname(p.clientId))+'</p>'+
+    '<div class="row" style="align-items:center;flex-wrap:nowrap"><button class="btn ghost small" style="flex:none" data-act="supmonth" data-v="-1" aria-label="Month before">‹</button><b style="flex:1;text-align:center">'+monthLabel(k)+'</b><button class="btn ghost small" data-act="supmonth" data-v="1" aria-label="Month after" style="flex:none'+(isNow?';opacity:.3" disabled':'"')+'>›</button></div>'+
+    (es.length?'<dl class="kv">'+kv('Hours',supH(st.h)+' over '+supTimes(st.n))+(rate?kv('Worth at '+gbp(rate)+' an hour',gbp(st.h*rate)):'')+kv('Calls and requests',st.callN?supH(st.callH)+' · '+supTimes(st.callN):'None')+kv('My own fixes',st.ownN?supH(st.ownH)+' · '+supTimes(st.ownN):'None')+kv('Worthwhile',st.goodN?supH(st.goodH)+' · '+supTimes(st.goodN):'None')+kv('Did not need me',st.badN?supH(st.badH)+' · '+supTimes(st.badN)+(st.n?' · '+Math.round(st.badN/st.n*100)+'%':''):'None')+'</dl>'+
+      (st.callers.length?'<div><div class="eyebrow" style="margin-bottom:8px">Who asked</div><div class="list">'+st.callers.map(w=>'<div class="item"><div class="main"><div class="t">'+esc(w.name)+'</div><div class="meta">'+supTimes(w.n)+(w.bad?' · '+w.bad+' did not need me':'')+'</div></div><div class="end"><span class="num">'+supH(w.h)+'</span></div></div>').join('')+'</div></div>':'')+
+      '<div><div class="eyebrow" style="margin-bottom:8px">Each time</div><div class="list" style="max-height:260px;overflow:auto">'+es.map(e=>'<div class="item"><div class="main"><div class="t">'+fmtDate(e.start,{weekday:'short',day:'numeric',month:'short'})+' <span class="muted">· '+(e.support.kind==='call'?'Call'+(e.support.who?' · '+esc(e.support.who):''):'Own fix')+'</span></div><div class="meta">'+esc(name(e.person))+(e.support.worth===false?' · did not need me':' · worthwhile')+(e.task?' · '+esc(e.task):'')+'</div></div><div class="end"><span class="num">'+supH(entryH(e))+'</span><span class="acts"><button class="link" data-act="supedit" data-v="'+e.id+'">Edit</button></span></div></div>').join('')+'</div></div>'
+      :'<div class="empty">Nothing logged in '+monthLabel(k)+'.</div>')+
+    (all.length?'<p class="note">Since '+monthLabel(monthKey(all[all.length-1].start))+': '+supH(at.h)+' over '+supTimes(at.n)+', about '+supH(Math.round(at.h/months*10)/10)+' a month'+(rate?' ('+gbp(at.h/months*rate)+' a month at '+gbp(rate)+' an hour)':'')+'.'+(at.badN?' '+Math.round(at.badN/at.n*100)+'% of the time it did not need you.':'')+'</p>':'')+
+    '<div class="acts"><button class="btn ghost" data-act="closemodal">Close</button><button class="btn" data-act="supadd" data-v="'+pid+'">Add hours</button></div>'}};
+  renderModal()}
 
 /* ===== Tasks: each person's own to-do list. Records in `tasks`: {title,person,due:'YYYY-MM-DD'|'',urgency:0|1|2,clientId,notes,order,created,done:ms|null}.
    Order is the order to do them in (drag the handle). Ticking one off plays the tick, a burst and a chime, then moves it to Done.
@@ -1669,7 +1720,7 @@ function vToday(){
   const upl=up.length?'<div class="cards">'+up.map(e=>evCard(e).replace('<span class="tx"><span class="t">','<span class="tx"><span class="t"><span class="muted" style="font-weight:300">'+fmtDate(e.start,{weekday:'short',day:'numeric',month:'short'})+' · </span>')).join('')+'</div>':'<div class="empty">No upcoming work booked. <button class="link" data-act="newevent">Schedule something</button></div>';
   const toInv=activeClients().reduce((s,c)=>s+unbilled(c.id).total,0);const nToInv=activeClients().reduce((s,c)=>s+unbilled(c.id).lines.length,0);
   return '<div class="panel-head"><h1>'+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</h1><button class="eyebrow num link" style="text-decoration:none" data-act="nav" data-v="invoicing">'+gbp(toInv)+' to invoice · '+nToInv+' line'+(nToInv===1?'':'s')+'</button></div>'+
-  filmingToday(d0)+shotListsPanel()+ditPanel('today')+requestsPanel()+lowDrivesNudge()+billsNudge()+backupNudge()+
+  filmingToday(d0)+supportPanel()+shotListsPanel()+ditPanel('today')+requestsPanel()+lowDrivesNudge()+billsNudge()+backupNudge()+
   '<div class="grid g2">'+cards+'</div>'+tasksTodayPanel()+
   inProgressPanel()+(()=>{const ex=[unassignedPanel(),pencilsPanel()].filter(Boolean);return ex.length?'<div class="grid g2" style="margin-top:16px">'+ex.join('')+'</div>':''})()+
   '<div class="grid g2" style="margin-top:16px"><section class="panel"><div class="panel-head"><h3>Logged today</h3><button class="link" data-act="manual">Add time</button></div><div class="list">'+list+'</div></section>'+
@@ -1824,8 +1875,8 @@ function leaveIcs(e){const i=leaveInfo(e);if(i.mins==null){toast('Travel time no
   openIcs(ics,'leave-'+(e.title||'shoot'),'Calendar file saved. Open it to add the reminders.')}
 function entryRow(e){
   const inv=e.invoiceId&&S.invoices[e.invoiceId];
-  return '<div class="item"><span class="sw" style="background:'+colour(e.clientId)+'"></span><div class="main"><div class="t">'+esc(cname(e.clientId))+' <span class="muted">· '+esc(e.category)+'</span></div><div class="meta">'+esc(name(e.person))+' · '+fmtDate(e.start)+' '+fmtTime(e.start)+'–'+(e.end?fmtTime(e.end):'now')+(e.task?' · '+esc(e.task):'')+(e.billable===false?' · not billable':'')+'</div></div>'+
-  '<div class="end"><span class="num">'+hrs(entryH(e))+'</span>'+(inv?'<span class="pill">'+esc(inv.number)+'</span>':'<span class="acts"><button class="link" data-act="editentry" data-v="'+e.id+'">Edit</button></span>')+'</div></div>';
+  return '<div class="item"><span class="sw" style="background:'+colour(e.clientId)+'"></span><div class="main"><div class="t">'+esc(cname(e.clientId))+' <span class="muted">· '+esc(e.category)+'</span></div><div class="meta">'+esc(name(e.person))+' · '+fmtDate(e.start)+' '+fmtTime(e.start)+'–'+(e.end?fmtTime(e.end):'now')+(e.support?' · support'+(e.support.kind==='call'?', call'+(e.support.who?' from '+esc(e.support.who):''):'')+(e.support.worth===false?', did not need me':''):'')+(e.task?' · '+esc(e.task):'')+(e.billable===false?' · not billable':'')+'</div></div>'+
+  '<div class="end"><span class="num">'+hrs(entryH(e))+'</span>'+(inv?'<span class="pill">'+esc(inv.number)+'</span>':'<span class="acts"><button class="link" data-act="'+(e.support?'supedit':'editentry')+'" data-v="'+e.id+'">Edit</button></span>')+'</div></div>';
 }
 
 const DAYMS=864e5;
@@ -2763,13 +2814,14 @@ function openProjectModal(id,presetClient){
     '<div class="row"><label class="f">Status<select id="j-status"><option value="active" '+(pstatus(p)==='active'?'selected':'')+'>Open</option><option value="complete" '+(pstatus(p)==='complete'?'selected':'')+'>'+((p.pricing||'fee')==='retainer'?'Closed':'Closed, ready to invoice')+'</option><option value="cancelled" '+(pstatus(p)==='cancelled'?'selected':'')+'>Cancelled</option></select></label><label class="f">Deadline (optional)<input type="date" id="j-due" value="'+(p.due?dayKey(p.due):'')+'"></label></div>'+
     (p.invoiceId?'<p class="note" style="color:var(--warn)">On invoice '+esc((S.invoices[p.invoiceId]||{}).number||'')+'.</p>':'')+
     '<label class="f">Notes<textarea id="j-notes" rows="2">'+esc(p.notes||'')+'</textarea></label>'+
+    '<div><div class="row" style="align-items:center"><label class="chip" style="flex:1;white-space:normal"><input type="checkbox" id="j-sup" '+(supOn(p)?'checked':'')+'> <span>Support hours button on Today</span></label><label class="f" style="flex:0 1 150px">Worth per hour (£)<input type="number" id="j-suprate" min="0" value="'+((p.support&&p.support.rate)||'')+'" placeholder="50"></label></div><p class="note" style="margin-top:6px">Adds a button on Today that logs an hour or more to this project in one go, with who asked and whether it needed you. The rate only puts a value on the monthly tally; nothing is invoiced from it.</p></div>'+
     (()=>{if(!id)return '';const log=workLog(id);if(!log.length)return '';const h=log.reduce((s,d)=>s+d.hours,0);return '<div><div class="eyebrow" style="margin-bottom:8px">Hours worked · '+hrs(h)+' over '+fmtDays(projectWorkedDays(p))+' days</div>'+workLogHtml(log,S.modal.allDays?400:12,id)+'</div>'})()+(id?ditProjectHtml(id):'')+
     (()=>{const cands=Object.values(S.events).filter(e=>e.clientId===p.clientId&&e.status!=='cancelled'&&(!e.projectId||e.projectId===id)).sort((a,b)=>a.start-b.start);if(!p.clientId||!cands.length)return '';return '<div><div class="eyebrow" style="margin-bottom:8px">Bookings in this project</div><div class="grid" style="gap:6px;max-height:220px;overflow:auto">'+cands.map(e=>'<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><label class="chip" style="font-size:13px;align-items:flex-start;flex:1;min-width:0"><input type="checkbox" data-attach="'+e.id+'" '+(e.projectId===id?'checked':'')+'> <span>'+fmtDate(e.start,{weekday:'short',day:'numeric',month:'short'})+' · '+esc(e.title)+' · '+esc(e.type)+(e.fee&&!e.projectId?' · '+gbp(e.fee)+' own fee':'')+(e.invoiceId&&S.invoices[e.invoiceId]?' · on '+esc(S.invoices[e.invoiceId].number):'')+'</span></label>'+(id&&e.projectId===id?'<button type="button" class="link" data-act="pday" data-v="'+id+'" data-k="'+startOfDay(e.start)+'" style="flex:none">Open</button>':'')+'</div>').join('')+'</div><p class="note" style="margin-top:6px">Ticked bookings count towards this project and lose their own fee (crew costs stay). Untick to detach.</p></div>'})()+
-    '<div class="acts">'+(id?'<button class="btn ghost small" data-act="allocate" data-v="'+id+'">Allocate days</button><button class="btn ghost small" data-act="shotlist" data-v="'+id+'">Shot list'+(projLists(id).length?' · '+shotStats(projLists(id)[0].id).done+'/'+shotStats(projLists(id)[0].id).n:'')+'</button><button class="btn ghost small" data-act="projform" data-v="'+id+'">Client booking form'+(S.projects[id]&&S.projects[id].form&&S.projects[id].form.signed?' · signed':'')+'</button>':'')+'<button class="btn ghost" data-act="closemodal">Cancel</button><button class="btn" data-act="saveproject" data-v="'+(id||'')+'">Save project</button></div>'}};
+    '<div class="acts">'+(id?'<button class="btn ghost small" data-act="allocate" data-v="'+id+'">Allocate days</button><button class="btn ghost small" data-act="shotlist" data-v="'+id+'">Shot list'+(projLists(id).length?' · '+shotStats(projLists(id)[0].id).done+'/'+shotStats(projLists(id)[0].id).n:'')+'</button>'+(supOn(S.projects[id])?'<button class="btn ghost small" data-act="suplog" data-v="'+id+'">Support hours</button>':'')+'<button class="btn ghost small" data-act="projform" data-v="'+id+'">Client booking form'+(S.projects[id]&&S.projects[id].form&&S.projects[id].form.signed?' · signed':'')+'</button>':'')+'<button class="btn ghost" data-act="closemodal">Cancel</button><button class="btn" data-act="saveproject" data-v="'+(id||'')+'">Save project</button></div>'}};
   renderModal();
 }
 function readProjectModal(){const p=S.modal.p;const g=id=>{const el=document.getElementById(id);return el?el.value:undefined};
-  if(g('j-title')!==undefined){p.clientId=g('j-client');p.title=g('j-title').trim();if(g('j-fee')!==undefined)p.fee=+g('j-fee')||0;p.pricing=g('j-pricing')||'fee';if(g('j-rs')!==undefined)p.rates={...(p.rates||{}),Shoot:+g('j-rs')||0,Edit:+g('j-re')||0,Design:+g('j-rd')||0};p.status=g('j-status');p.notes=g('j-notes').trim();p.due=g('j-due')?parseLocal(g('j-due'),'00:00'):null}
+  if(g('j-title')!==undefined){p.clientId=g('j-client');p.title=g('j-title').trim();if(g('j-fee')!==undefined)p.fee=+g('j-fee')||0;p.pricing=g('j-pricing')||'fee';if(g('j-rs')!==undefined)p.rates={...(p.rates||{}),Shoot:+g('j-rs')||0,Edit:+g('j-re')||0,Design:+g('j-rd')||0};p.status=g('j-status');p.notes=g('j-notes').trim();p.due=g('j-due')?parseLocal(g('j-due'),'00:00'):null;const sc=document.getElementById('j-sup');if(sc&&(sc.checked||p.support))p.support={...(p.support||{}),on:sc.checked,rate:+g('j-suprate')||0}}
   p.plan=p.plan.map((x,i)=>{const t=document.querySelector('[data-pt="'+i+'"]'),d=document.querySelector('[data-pd="'+i+'"]');return {type:t?(t.value==='Filming'?'Shoot':t.value):x.type,days:d?(+d.value||0):x.days}});
 }
 /* One day of a project: its bookings and time, with links to open each, edit hours, take a booking off an invoice, or move the day to another project (its time moves with it). */
@@ -3633,6 +3685,14 @@ document.addEventListener('click',async ev=>{
     case 'projform':openProjectForm(v);break;
     case 'shotlist':openShotLists(v);break;
     case 'openshots':if(S.modal)closeModal();openShotList(v);break;
+    case 'hideshots':{const l=S.shotlists[v];if(!l)break;userAt=Date.now();undoBreak();await patch('shotlists',v,{todayOff:dayKey(Date.now())});undoBreak();toast(l.title+' is off Today. It is still on its project.',{undo:true});break}
+    case 'supadd':openSupportSheet(v);break;
+    case 'supedit':openSupportSheet(null,v);break;
+    case 'suplog':openSupportLog(v);break;
+    case 'supmonth':{const m=S.modal;if(!m||m.type!=='suplog')break;const k=monthKey(addMonths(monthRange(m.mk)[0],+v));if(k>monthKey(Date.now()))break;m.mk=k;renderModal();break}
+    case 'supset':{const m=S.modal;if(!m||m.type!=='support')break;const k=b.dataset.k;m.s[k]=k==='h'?+v:v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(k==='kind'){const w=document.getElementById('sup-whobox');if(w)w.style.display=v==='call'?'':'none'}break}
+    case 'supwho':{const i=document.getElementById('sup-who');if(i)i.value=v;break}
+    case 'supsave':await saveSupport();break;
     case 'newshots':newShotList(v);break;
     case 'pfadd':readProjForm();S.modal.lines.push({label:'',detail:'',amount:0});renderModal();break;
     case 'pfrm':readProjForm();S.modal.lines.splice(Number(v),1);if(!S.modal.lines.length)S.modal.lines.push({label:'',detail:'',amount:0});renderModal();break;
